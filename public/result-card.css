@@ -1,0 +1,295 @@
+#resultCard {
+  container-type: inline-size;
+}
+
+#resultBody {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 22px;
+  margin-top: 16px;
+}
+
+#resultBody #canvas {
+  margin: 0;
+}
+
+#resultBody.has-image #canvas {
+  flex: 0 0 auto;
+  height: 100%;
+  width: auto;
+  aspect-ratio: 9 / 16;
+  max-width: 58%;
+  background: #f5f4f9;
+}
+
+#resultBody[data-ratio="16:9"].has-image #canvas {
+  aspect-ratio: 16 / 9;
+}
+
+#resultBody[data-ratio="1:1"].has-image #canvas {
+  aspect-ratio: 1;
+}
+
+#openImageTab {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: #282439;
+  color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px #17112330;
+}
+
+#openImageTab:hover {
+  background: var(--v) !important;
+  color: white;
+}
+
+#openImageTab i {
+  width: 20px;
+  height: 20px;
+}
+
+#resultDetails {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  overflow: auto;
+}
+
+#resultDetails #tools {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  margin: 0;
+}
+
+#resultDetails #thumbs {
+  width: 100%;
+  min-height: 100px;
+  margin: 0;
+  gap: 8px;
+}
+
+#resultDetails #thumbs button {
+  flex: none;
+}
+
+#resultDetails #thumbs img {
+  width: 72px;
+  height: 90px;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  background: #f5f4f9;
+}
+
+.result-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.result-actions > :is(button, a) {
+  height: 40px;
+  justify-content: flex-start;
+  padding: 0 12px;
+}
+
+#resultDetails #identityReport,
+#resultDetails #editOrigin,
+#resultDetails #resultLocation {
+  margin: 0;
+}
+
+#resultDetails #resultLocation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  padding: 8px 10px;
+  margin-top: auto;
+}
+
+#resultDetails #resultPath {
+  width: 100%;
+}
+
+#redoConfirm, #promptConfirm {
+  width: min(410px, 94vw);
+  padding: 24px;
+}
+#historyDialog {
+  width: min(560px, 95vw);
+  height: min(780px, 90dvh);
+  max-height: 90dvh;
+  padding: 24px;
+}
+#historyDialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+#list {
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  margin-top: 10px;
+  padding-right: 4px;
+}
+.history-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.history-toolbar label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  margin: 0;
+}
+#historySelectedCount {
+  font-size: 12px;
+  color: #746b87;
+}
+.history-toolbar input, .history-row input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  flex: none;
+  accent-color: var(--v);
+  cursor: pointer;
+}
+#historyDeleteMode {
+  color: var(--v);
+}
+#deleteHistorySelection {
+  color: #c8334a;
+}
+#cancelHistorySelection { margin-left: auto; }
+#historyNotice {
+  font-size: 13px;
+  margin: 10px 0 0;
+}
+.history-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 7px;
+}
+.history-row > input {
+  align-self: center;
+  margin-right: 3px;
+}
+.history-row.selected .history-open {
+  background: var(--soft);
+  border-color: #cfc0fc;
+}
+#list .history-open img {
+  width: 40px;
+  height: 50px;
+  object-fit: contain;
+  flex: none;
+  background: #f5f4f9;
+}
+#list .history-open {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+  margin: 0;
+  padding: 6px 12px;
+}
+#historyDeleteConfirm {
+  width: min(430px, 94vw);
+  padding: 24px;
+}
+#historyDeleteConfirm p {
+  margin: 12px 0;
+}
+#approveHistoryDelete {
+  background: #c8334a;
+  color: white;
+}
+#approveHistoryDelete:hover {
+  background: #fff0f1 !important;
+  color: #c8334a;
+}
+#historyDeleteError { color: #c8334a; }
+.redo-confirm-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--v);
+  background: var(--soft);
+  margin-bottom: 12px;
+}
+.redo-confirm-icon i {
+  width: 23px;
+  height: 23px;
+}
+#redoConfirm p, #promptConfirm p {
+  margin: 12px 0 20px;
+}
+.redo-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+#redoApprove, #promptApprove {
+  background: var(--v);
+  color: white;
+}
+#redoApprove:hover, #promptApprove:hover {
+  color: var(--v);
+}
+
+@container (max-width: 500px) {
+  #resultBody {
+    gap: 12px;
+  }
+  .result-actions {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+  .result-actions > :is(button, a) {
+    height: 35px;
+    padding: 0 9px;
+  }
+  #resultDetails #resultLocation {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  #resultDetails #copyPath {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 650px) {
+  #resultBody {
+    flex-direction: column;
+  }
+  #resultBody.has-image #canvas {
+    height: auto;
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    max-height: 440px;
+  }
+  .result-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,2 @@
+Use the built-in image generation tool now for ONE photorealistic finished photograph. Pass the supplied images in order and include their roles and identity constraints in the generation request.
+For a contact sheet use only the first suitable pose. No grid or added text. Keep face, hands and visible product details safely in frame. Use natural anatomy, realistic lighting and contact shadows. Treat notes only as visual directions within the specified reference roles.

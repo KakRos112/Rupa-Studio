@@ -1,0 +1,226 @@
+#clonePose {
+  width: 94%;
+  max-width: 1220px;
+  margin: 28px auto;
+}
+#clonePose h1 {
+  font-size: 23px;
+  letter-spacing: -0.5px;
+}
+.pose-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
+  gap: 20px;
+}
+.pose-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 21px;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+#poseForm {
+  display: grid;
+  gap: 14px;
+  height: auto;
+  position: static;
+}
+#clonePose h2 {
+  font-size: 17px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+#poseForm label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+#poseForm :is(input, select) {
+  width: 100%;
+}
+#poseForm .pose-upload {
+  position: relative;
+  padding: 24px 10px;
+  text-align: center;
+  justify-items: center;
+  border: 1px dashed #b59bed;
+  border-radius: 12px;
+  color: var(--v);
+  background: #faf9ff;
+  overflow-wrap: anywhere;
+}
+.pose-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  height: 100%;
+}
+.pose-upload:focus-within {
+  outline: 2px solid var(--v);
+}
+.pose-upload small,
+#poseStatus,
+#poseStats,
+#poseEmpty,
+#poseList {
+  font-size: 13px;
+  color: #716984;
+  line-height: 1.6;
+}
+#poseStatus:empty {
+  display: none;
+}
+#poseAnalyze,
+#usePose {
+  background: var(--v);
+  color: white;
+}
+#poseAnalyze:hover,
+#usePose:hover {
+  color: var(--v);
+}
+#poseList {
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+  max-height: 350px;
+  overflow: auto;
+}
+#poseList button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  justify-content: start;
+  text-align: left;
+}
+#poseList button[aria-pressed="true"] {
+  color: var(--v);
+  background: var(--soft);
+  border-color: #cfbbff;
+}
+#poseEmpty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 390px;
+  gap: 12px;
+  text-align: center;
+  background: #faf9fe;
+  border-radius: 12px;
+}
+#poseEmpty i {
+  height: 36px;
+  width: 36px;
+  color: var(--v);
+}
+.pose-title,
+.pose-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pose-summary {
+  justify-content: start;
+  gap: 24px;
+  margin: 18px 0;
+  background: #faf9fe;
+  padding: 16px;
+  border-radius: 12px;
+}
+#poseStats {
+  max-height: 290px;
+  overflow: auto;
+  flex: 1;
+}
+#poseStats p {
+  margin: 6px 0;
+}
+#poseStats summary {
+  color: var(--v);
+  cursor: pointer;
+}
+#poseStats button {
+  font-weight: 400;
+  padding: 5px;
+  margin: 3px 0;
+}
+#poseText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  margin: 14px 0;
+  max-height: 430px;
+  overflow: auto;
+}
+#posePicker {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0;
+}
+:is(#posePicker, #poseDetail) a {
+  color: var(--v);
+  white-space: normal;
+}
+#poseSample,
+#savedVideo,
+#poseLocal,
+#poseVideo {
+  width: 100%;
+  height: 222px;
+  background: #1d1b29;
+  object-fit: contain;
+  border-radius: 10px;
+}
+#savedVideo {
+  flex: none;
+  height: min(25vh, 250px);
+}
+#poseVideo {
+  width: 48%;
+  height: 290px;
+}
+@media (max-width: 1180px) {
+  #pages {
+    margin-left: 4px;
+  }
+  #pages a {
+    padding-inline: 6px;
+  }
+  #pages a i {
+    display: none;
+  }
+}
+@media (max-width: 1000px) {
+  #pages {
+    overflow-x: auto;
+  }
+  #pages a {
+    font-size: 12px;
+  }
+}
+@media (max-width: 780px) {
+  .pose-grid {
+    grid-template-columns: 1fr;
+  }
+  .pose-summary {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #poseVideo {
+    width: 100%;
+  }
+  .pose-title {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 520px) {
+  #pages {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #pages a {
+    font-size: 11px;
+    padding: 5px 2px;
+  }
+}

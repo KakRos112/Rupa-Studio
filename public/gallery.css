@@ -1,0 +1,77 @@
+.input-gallery-button {
+  width: 100%;
+  margin-top: 6px;
+  min-height: 29px;
+  border-color: #e4dff1;
+  background: #f8f6ff;
+  color: var(--v);
+  padding: 5px 9px;
+  font-size: 12px;
+}
+.input-gallery-button i {
+  height: 14px;
+  width: 14px;
+}
+#inputGallery {
+  width: min(660px, 94vw);
+  max-height: 86dvh;
+  padding: 22px;
+}
+#inputGalleryStatus {
+  font-size: 13px;
+  margin: 12px 0 16px;
+}
+#inputGalleryPhotos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 12px;
+  max-height: 66dvh;
+  overflow: auto;
+  padding: 2px;
+}
+.gallery-item {
+  position: relative;
+  min-width: 0;
+}
+.gallery-tile {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  min-width: 0;
+  padding: 5px;
+  gap: 7px;
+  border-radius: 10px;
+}
+.gallery-open-tab {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  z-index: 1;
+  width: 29px;
+  height: 29px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: #282439;
+  color: white;
+  box-shadow: 0 2px 8px #17112330;
+}
+.gallery-open-tab:hover {
+  background: var(--v) !important;
+  color: white;
+}
+.gallery-open-tab i {
+  width: 17px;
+  height: 17px;
+}
+.gallery-tile img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  border-radius: 7px;
+  background: #f6f5fa;
+}
+.gallery-tile small {
+  font-size: 11px;
+  color: #746b87;
+}

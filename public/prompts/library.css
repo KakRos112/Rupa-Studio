@@ -1,0 +1,273 @@
+#pages,
+.library-heading,
+.prompt-heading,
+.prompt-controls,
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#pages {
+  margin-left: 22px;
+  letter-spacing: normal;
+  gap: 4px;
+}
+#pages a {
+  border-color: transparent;
+  color: #646077;
+}
+#pages [aria-current] {
+  color: var(--v);
+  background: var(--soft);
+}
+#library {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 1280px;
+  padding-block: 30px;
+}
+.library-heading,
+.prompt-heading {
+  justify-content: space-between;
+}
+.library-heading h1 {
+  margin: 0;
+  font-size: 23px;
+  letter-spacing: -0.5px;
+}
+#savedCount {
+  display: inline-block;
+  vertical-align: middle;
+  background: #ebe5fc;
+  color: var(--v);
+  padding: 4px 9px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+#addPrompt,
+#commitPrompt {
+  background: var(--v);
+  color: white;
+  border: 0;
+  padding: 11px 16px;
+}
+#addPrompt:hover,
+#commitPrompt:hover {
+  background: #582bc4 !important;
+}
+.library-body {
+  background: white;
+  display: grid;
+  grid-template-columns: minmax(280px, 31%) 1fr;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.library-body aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  border-right: 1px solid var(--line);
+  min-height: 0;
+  min-width: 0;
+}
+.search-box {
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: #746b89;
+}
+.search-box:focus-within {
+  border-color: var(--v);
+}
+#searchPrompts {
+  padding: 11px 0;
+  border: 0;
+  outline: none;
+  flex: 1;
+  font-weight: 400;
+  color: #252333;
+}
+#savedList,
+#savedText {
+  overflow: auto;
+  scrollbar-width: thin;
+}
+#savedList button {
+  width: 100%;
+  align-items: start;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  white-space: normal;
+  border-color: transparent;
+  padding: 13px;
+  margin-bottom: 5px;
+}
+#savedList strong {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+#savedList small {
+  margin: 0;
+}
+#savedList [aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--v);
+  border-color: #e4dbff;
+}
+#libraryEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  text-align: center;
+  gap: 10px;
+}
+#libraryEmpty i {
+  width: 36px;
+  height: 36px;
+  color: var(--v);
+  margin-bottom: 6px;
+}
+#savedPreview {
+  padding: 26px 30px;
+  gap: 0;
+}
+.prompt-heading {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+#savedTitle {
+  overflow-wrap: anywhere;
+  display: block;
+  font-size: 20px;
+}
+#savedText {
+  flex: 1;
+  padding: 20px 8px 20px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.75;
+  color: #363247;
+  font-size: 15px;
+}
+.prompt-controls {
+  justify-content: flex-end;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+#deleteSaved {
+  color: #bd353b;
+}
+#promptDialog {
+  width: min(640px, 94vw);
+  padding: 0;
+}
+#promptEditor {
+  padding: 22px;
+  gap: 16px;
+  border: none;
+  box-shadow: none;
+}
+#promptBody {
+  height: 35dvh;
+  line-height: 1.55;
+}
+#editorError:empty {
+  display: none;
+}
+#editorError {
+  color: #ad3035;
+}
+#savedNotice {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  background: #272437;
+  color: white;
+  padding: 12px 18px;
+  border-radius: 12px;
+  text-align: center;
+  width: max-content;
+  max-width: 92vw;
+}
+#saveFlow {
+  color: var(--v);
+}
+@media (max-width: 920px) {
+  #library {
+    padding: 16px;
+    min-height: 0;
+  }
+  .library-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
+  }
+  .library-body aside {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+    padding: 12px;
+    gap: 10px;
+  }
+  #savedList {
+    max-height: 195px;
+  }
+  #savedPreview {
+    padding: 16px;
+  }
+  #savedText {
+    flex: auto;
+    max-height: 50dvh;
+  }
+}
+@media (max-width: 730px) {
+  header {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 100px;
+    row-gap: 4px;
+    padding-block: 8px;
+  }
+  #pages {
+    margin: 0;
+    width: 100%;
+    order: 1;
+  }
+  #pages a {
+    flex: 1;
+    padding: 8px;
+  }
+  #quotaPanel,
+  #quotaTip {
+    top: 54px;
+  }
+  .library-heading h1 {
+    font-size: 17px;
+  }
+  #addPrompt {
+    padding: 10px;
+    font-size: 12px;
+  }
+  #savedCount {
+    display: none;
+  }
+  .flow h2 {
+    flex-wrap: wrap;
+    font-size: 15px;
+    gap: 5px;
+  }
+  .flow h2 button {
+    padding: 6px;
+  }
+  .flow h2 button i {
+    display: none;
+  }
+}

@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="id">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Rupa Studio</title>
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/icons/ai-file.png" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="prompts/library.css" />
+  <link rel="stylesheet" href="products/products.css" />
+  <link rel="stylesheet" href="ai.css" />
+  <link rel="stylesheet" href="edit-image.css" />
+  <link rel="stylesheet" href="pose.css" />
+  <link rel="stylesheet" href="result-card.css" />
+  <link rel="stylesheet" href="gallery.css" />
+  <header>
+    <b class="logo"><i data-i="aperture"></i></b
+    ><strong>Rupa <em>Studio</em></strong>
+    <nav id="pages" aria-label="Menu utama">
+      <a href="#studio" aria-current="page"><i data-i="panels-top-left"></i>Studio</a>
+      <a href="#produk"><i data-i="shopping-bag"></i>Daftar produk</a>
+      <a href="#clone-pose"><i data-i="film"></i>Clone Pose</a>
+      <a href="#tersimpan"><i data-i="bookmark"></i>Prompt tersimpan</a>
+    </nav>
+    <div class="push"></div>
+    <button id="status">Memeriksa Codex</button>
+    <div id="quota">
+      <button id="quotaBtn" aria-label="Kuota Codex" aria-controls="quotaPanel" aria-expanded="false" aria-describedby="quotaTip">
+        <span id="quotaRing"><i data-i="gem"></i></span>
+      </button>
+      <div id="quotaTip" role="tooltip">Memeriksa kuota…</div>
+      <section hidden id="quotaPanel" aria-label="Kuota Codex">
+        <div class="quota-line"><strong>Kuota Codex</strong><small id="quotaPlan"></small></div>
+        <div id="quotaRows"></div>
+        <div class="quota-line"><span>Kredit</span><b id="quotaCredit">—</b></div>
+        <div id="quotaNote" role="status">Memeriksa kuota…</div>
+        <button id="quotaRefresh"><i data-i="refresh-cw"></i>Perbarui kuota</button>
+      </section>
+    </div>
+    <button id="historyBtn"><i data-i="history"></i>Riwayat</button>
+    <a id="githubNav" href="https://github.com/KakRos112/Rupa-Studio" target="_blank" rel="noopener noreferrer" title="Rupa Studio di GitHub" aria-label="Rupa Studio di GitHub"><i></i></a>
+    <a id="settingsNav" href="#pengaturan" title="Pengaturan AI" aria-label="Pengaturan AI"><i data-i="settings"></i></a>
+  </header>
+  <main id="studio">
+    <form id="settings">
+      <div class="scroll">
+        <h2>
+          <i data-i="sliders-horizontal"></i>Pengaturan
+          <button type="reset" class="push">
+            <i data-i="rotate-ccw"></i>Reset
+          </button>
+        </h2>
+        <div class="pair" id="inputs"></div>
+        <div id="productBrief">
+          <label id="inboxLabel" hidden>Kiriman Shopee
+            <select id="shopeeInbox"></select>
+          </label>
+          <p id="importStatus" role="status"></p>
+          <label>Judul produk <small>Opsional</small>
+            <textarea id="productTitle" maxlength="500" rows="2" placeholder="Ketik judul atau kirim dari GetShopee"></textarea>
+          </label>
+          <div class="pair">
+            <label>Kategori produk<select id="category">
+              <option value="auto">Otomatis</option><option value="clothing">Pakaian</option>
+              <option value="dress">Daster / Dress</option><option value="gamis">Gamis</option>
+              <option value="pajamas">Piyama</option><option value="watch">Jam tangan</option>
+              <option value="bag">Tas</option><option value="footwear">Sandal / Sepatu</option>
+              <option value="glasses">Kacamata</option><option value="perfume">Parfum</option>
+              <option value="lipstick">Lipstik</option>
+            </select></label>
+            <label>Gaya gerakan<select id="motion">
+              <option value="combined">Kombinasi</option><option value="auto">Otomatis sesuai produk</option>
+              <option value="reference">Ikuti referensi</option><option value="lifestyle">Lifestyle</option>
+              <option value="showcase">Product showcase</option>
+              <option value="clone">Clone Pose · Gaya tersimpan</option>
+            </select></label>
+          </div>
+          <div id="posePicker" hidden>
+            <label>Gaya tersimpan<select id="poseChoice"></select></label>
+            <label>Format gerakan<select id="poseMode">
+              <option value="auto">Otomatis sesuai gaya</option>
+              <option value="outfit">Outfit Cut · 1 gestur per detik</option>
+              <option value="original">Ikuti template asli</option>
+            </select></label>
+            <video id="poseSample" controls playsinline preload="metadata" hidden></video>
+            <a href="#clone-pose">Kelola gaya di Clone Pose</a>
+          </div>
+          <label class="toggle">Gunakan konteks produk dalam prompt<input type="checkbox" id="useContext" checked></label>
+        </div>
+        <div id="products"></div>
+        <fieldset id="identity">
+          <legend>Identitas wajah</legend>
+          <label class="toggle">Pertahankan identitas wajah<input type="checkbox" id="strictFace" checked></label>
+          <label class="toggle">Samarkan wajah di foto produk<input type="checkbox" id="maskProducts" checked></label>
+          <label class="toggle">Samarkan wajah di referensi pose<input type="checkbox" id="maskPose" checked></label>
+          <small>Hanya salinan untuk generate gambar yang disamarkan. Flow tetap memakai referensi pose asli.</small>
+        </fieldset>
+        <hr />
+        <div class="pair split">
+          <section>
+            Jumlah gambar
+            <div id="count" class="choices"></div>
+          </section>
+          <section>
+            Rasio gambar
+            <div id="ratio" class="choices"></div>
+          </section>
+        </div>
+        <div class="pair" id="framing">
+          <label>Tampilan model
+            <select id="shot">
+              <option value="reference">Ikuti referensi</option>
+              <option value="navel">Sampai pusar</option>
+              <option value="waist">Sampai pinggang</option>
+              <option value="thigh" selected>Sampai tengah paha</option>
+              <option value="knee">Sampai lutut</option>
+              <option value="full">Seluruh badan</option>
+            </select>
+          </label>
+          <label>Ruang di atas kepala
+            <select id="headroom">
+              <option value="8">8% · Dekat</option>
+              <option value="12" selected>12% · Normal</option>
+              <option value="16">16% · Lega</option>
+              <option value="20">20% · Sangat lega</option>
+            </select>
+          </label>
+        </div>
+        <div class="pair" id="scene"></div>
+        <label
+          >Prompt tambahan <small>Opsional</small
+          ><textarea
+            id="notes"
+            maxlength="1200"
+            placeholder="Contoh: Model tersenyum sambil memegang tas di bahu kanan…"
+          ></textarea>
+        </label>
+        <section>
+          Durasi video Flow <small>Detik</small>
+          <div id="duration" class="choices"></div>
+        </section>
+      </div>
+      <footer>
+        <label class="toggle"
+          ><i data-i="layers"></i>Buat Sekaligus (Gambar + Prompt)<input
+            type="checkbox"
+            id="auto"
+            checked
+        /></label>
+        <div class="studio-actions">
+        <button id="generate" class="primary">
+          <i data-i="sparkles"></i><span>Buat gambar + prompt</span>
+        </button>
+        <button id="promptOnly" type="button" hidden title="Pakai gambar terpilih dan gaya gerakan saat ini"><i data-i="clapperboard"></i>Buat prompt saja</button>
+        </div>
+      </footer>
+    </form>
+    <article>
+      <div class="panel" id="resultCard">
+        <h2>
+          <i data-i="images"></i>Hasil gambar <small id="badge"></small
+          ><button id="fresh" class="push"><i data-i="plus"></i>Baru</button>
+        </h2>
+        <div id="resultBody">
+        <div id="canvas">
+          <div id="empty">
+            <svg width="178" height="138" viewBox="0 0 178 138" fill="none">
+              <g transform="rotate(-15 80 70)">
+                <rect
+                  x="33"
+                  y="20"
+                  width="88"
+                  height="98"
+                  rx="13"
+                  fill="#e2dcff"
+                  stroke="#c3b4ff"
+                  stroke-width="2"
+                />
+              </g>
+              <g transform="rotate(9 95 70)">
+                <rect
+                  x="54"
+                  y="19"
+                  width="92"
+                  height="102"
+                  rx="14"
+                  fill="white"
+                  stroke="#cec4fa"
+                  stroke-width="2"
+                />
+                <clipPath id="frame">
+                  <rect x="62" y="27" width="76" height="76" rx="8" />
+                </clipPath>
+                <g clip-path="url(#frame)">
+                  <path fill="#ede9ff" d="M62 27h76v76H62z" />
+                  <circle cx="86" cy="49" r="10" fill="#ffb686" />
+                  <path d="M60 81Q83 54 101 76L140 101V107H60" fill="#bdaaff" />
+                  <path
+                    d="M58 105L116 60Q123 55 130 61L148 76V110H58"
+                    fill="#8363e9"
+                  />
+                </g>
+              </g>
+              <path
+                fill="#8260ee"
+                d="M39 5Q40 22 56 23Q40 24 39 41Q38 24 22 23Q38 22 39 5M152 86Q153 98 165 99Q153 100 152 112Q151 100 139 99Q151 98 152 86"
+              />
+              <circle cx="18" cy="73" r="4" fill="#ffc197" />
+            </svg>
+            <h3>Kanvas masih kosong</h3>
+            <p>
+              Unggah wajah model dan atur detail gambar<br />untuk mulai
+              berkarya.
+            </p>
+          </div>
+          <img hidden id="preview" alt="Hasil terpilih" />
+          <a id="openImageTab" hidden target="_blank" rel="noopener noreferrer" title="Buka gambar di tab baru" aria-label="Buka gambar di tab baru"><i data-i="arrow-up-right"></i></a>
+          <div hidden id="progress">
+            <div class="spinner" aria-hidden="true"><i data-i="sparkles"></i></div>
+            <div class="progress-info">
+              <strong id="stage" role="status"></strong>
+              <div>Waktu berjalan <span id="elapsed" role="timer">00:00</span></div>
+            </div>
+            <button id="cancel">Batalkan</button>
+          </div>
+        </div>
+        <div id="resultDetails" hidden>
+        <div id="tools" hidden>
+          <div id="thumbs"></div>
+          <div class="result-actions">
+          <button id="redo"><i data-i="refresh-cw"></i>Buat lagi</button>
+          <button id="editImage"><i data-i="pencil"></i>Edit gambar</button>
+          <button id="openResult"><i data-i="external-link"></i>Buka file</button>
+          <a download id="download"><i data-i="download"></i>Unduh</a>
+          </div>
+        </div>
+        <div id="identityReport" hidden></div>
+        <div id="editOrigin" hidden><span>Hasil edit</span><button id="viewOriginal"><img id="editSourceThumb" alt=""><span>Lihat gambar asli</span></button></div>
+        <div id="resultLocation" hidden>
+          <i data-i="folder-open"></i>
+          <input id="resultPath" aria-label="Path gambar hasil generate" readonly>
+          <button id="copyPath"><i data-i="copy"></i><span>Salin path</span></button>
+        </div>
+        </div>
+        </div>
+        <div id="error" role="alert" hidden></div>
+      </div>
+      <div class="panel flow">
+        <h2>
+          <i data-i="clapperboard"></i>Prompt video Flow
+          <small id="seconds">10 detik</small
+          ><button id="saveFlow" class="push" disabled><i data-i="bookmark"></i>Simpan</button>
+          <button id="copy" disabled>
+            <i data-i="copy"></i>Salin
+          </button>
+        </h2>
+        <div id="prompt"></div>
+        <button id="make" hidden>Buat prompt video</button>
+      </div>
+    </article>
+  </main>
+  <section id="clonePose" hidden>
+    <h1>Clone Pose</h1>
+    <div class="pose-grid">
+      <div>
+        <form id="poseForm" class="pose-card">
+          <h2><i data-i="video"></i>Video referensi</h2>
+          <label class="pose-upload"><input id="poseFile" type="file" name="video" required accept="video/mp4,video/webm,video/quicktime,.mkv,.avi">
+            <i data-i="upload"></i><strong id="poseFilename">Pilih atau seret video</strong><small>Maksimal 120 detik · 250 MB</small>
+          </label>
+          <video id="poseLocal" controls playsinline hidden></video>
+          <label>Nama gaya<input name="title" id="poseName" required maxlength="120" placeholder="Contoh: Outfit jump cut"></label>
+          <label>Durasi template<select name="duration" id="poseDuration"></select></label>
+          <label>Model analisis<select name="model" id="poseModel"><option value="">Ikuti pengaturan Flow</option></select></label>
+          <label id="poseEffortField" hidden>Penalaran<select name="effort" id="poseEffort"></select></label>
+          <p id="poseModelNotice" role="status" hidden></p>
+          <button id="poseAnalyze"><i data-i="sparkles"></i>Analisis &amp; simpan gaya</button>
+          <p id="poseStatus" role="status"></p>
+          <button type="button" id="poseCancel" hidden>Batalkan analisis</button>
+        </form>
+        <div class="pose-card"><h2><i data-i="library"></i>Gaya tersimpan</h2><div id="poseList"></div></div>
+      </div>
+      <div class="pose-card pose-reader">
+        <div id="poseEmpty"><i data-i="film"></i><h2>Belum ada gaya tersimpan</h2><p>Pilih video untuk melihat pola gerakan, irama cut dan template prompt.</p></div>
+        <div id="poseDetail" hidden>
+          <div class="pose-title"><h2 id="poseTitle"></h2><button id="usePose">Gunakan di Studio</button></div>
+          <div class="pose-summary"><video id="poseVideo" controls playsinline preload="metadata"></video><div id="poseStats"></div></div>
+          <div class="pose-title"><h2>Template Flow</h2><button id="poseCopy">Salin</button></div>
+          <div id="poseText"></div>
+          <a href="#tersimpan">Edit nama atau template di Prompt tersimpan</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  <main id="library" hidden aria-label="Prompt tersimpan">
+    <div class="library-heading">
+      <h1>Prompt tersimpan <small id="savedCount"></small></h1>
+      <button id="addPrompt"><i data-i="plus"></i>Tambah prompt</button>
+    </div>
+    <div class="library-body">
+      <aside>
+        <label class="search-box"><i data-i="search"></i><input type="search" id="searchPrompts" aria-label="Cari prompt" placeholder="Cari judul atau isi prompt"></label>
+        <div id="savedList"></div>
+      </aside>
+      <div id="libraryEmpty"><i data-i="bookmark"></i><h2 id="emptyHeading"></h2><p id="emptyHelp"></p></div>
+      <article id="savedPreview" hidden>
+        <div class="prompt-heading">
+          <h2 id="savedTitle"></h2>
+          <button id="copySaved"><i data-i="copy"></i><span>Salin</span></button>
+        </div>
+        <video id="savedVideo" controls playsinline preload="metadata" hidden></video>
+        <div id="savedText" tabindex="0"></div>
+        <div class="prompt-controls">
+          <button id="editSaved"><i data-i="pencil"></i>Edit</button>
+          <button id="deleteSaved"><i data-i="trash-2"></i>Hapus</button>
+        </div>
+      </article>
+    </div>
+  </main>
+  <main id="catalog" hidden>
+    <div class="catalog-top">
+      <h1>Daftar produk <small id="catalogCount"></small></h1>
+      <button id="exportProducts"><i data-i="sheet"></i>Ekspor XLS</button>
+    </div>
+    <div class="catalog-card">
+      <div class="catalog-toolbar">
+        <label class="search-box"><i data-i="search"></i><input id="productSearch" type="search" placeholder="Cari nama produk, tag, atau caption" aria-label="Cari produk"></label>
+        <div class="catalog-toolbar-actions">
+        <button id="batchCaption" disabled><i data-i="sparkles"></i><span>Buat caption</span></button>
+        <button id="deleteSelection" class="danger" disabled><i data-i="trash-2"></i><span>Hapus pilihan</span></button>
+        </div>
+      </div>
+      <div id="captionBatchProgress" hidden>
+        <div class="batch-progress-heading"><strong id="captionBatchLabel" role="status"></strong><button id="stopCaptionBatch" type="button">Hentikan antrean</button><button id="dismissCaptionBatch" type="button" hidden>Tutup</button></div>
+        <progress id="captionBatchBar" value="0" max="1"></progress>
+        <p id="captionBatchActive"></p>
+        <details id="captionBatchDetails" hidden><summary>Detail yang dilewati atau gagal</summary><ul id="captionBatchErrors"></ul></details>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th><input id="selectProducts" type="checkbox" aria-label="Pilih semua produk yang ditampilkan" title="Pilih semua hasil pencarian"></th>
+            <th>No.</th><th>Nama produk</th><th>Link afiliasi</th><th>Tag</th><th>Foto produk</th><th>Foto hasil</th><th>Caption</th><th>Aksi</th>
+          </tr></thead>
+          <tbody id="productRows"></tbody>
+        </table>
+        <div id="noProducts" hidden></div>
+      </div>
+    </div>
+  </main>
+  <dialog id="captionPicker" aria-labelledby="captionHeading">
+    <h3 id="captionHeading">Buat caption</h3>
+    <p id="captionProduct"></p>
+    <p id="captionReplaceNotice" hidden>Pilih format untuk membuat caption baru yang berbeda. Caption lama akan diganti setelah proses berhasil.</p>
+    <label id="captionBatchReplace" hidden><input type="checkbox" id="captionReplaceExisting"> Buat ulang juga caption yang sudah ada</label>
+    <button data-format="text">Kata saja</button>
+    <button data-format="hashtags">Caption + hashtag<small>Hashtag di bawah caption</small></button>
+    <button data-format="affiliate">Caption + URL + hashtag dan tag<small id="captionLayout"></small></button>
+    <button id="cancelCaption">Batal</button>
+  </dialog>
+  <dialog id="productEditor" aria-labelledby="editorProductName">
+    <form id="editProductForm">
+      <h2>Edit produk</h2>
+      <p id="editorProductName"></p>
+      <div class="product-fields">
+        <label>Link afiliasi<input type="url" id="editAffiliate" maxlength="2048" placeholder="https://s.shopee.co.id/…"></label>
+        <label>Tag<input type="text" id="editTag" maxlength="50" pattern="[A-Za-z0-9]*" placeholder="BC56"></label>
+      </div>
+      <label>Caption<textarea id="editCaption" rows="7" maxlength="10000" placeholder="Tulis caption di sini"></textarea></label>
+      <div id="productError" role="alert"></div>
+      <div class="catalog-actions"><button type="button" id="closeEditor">Batal</button><button id="saveProduct">Simpan perubahan</button></div>
+    </form>
+  </dialog>
+  <dialog id="confirmProducts" aria-labelledby="confirmTitle">
+    <div class="delete-icon"><i data-i="trash-2"></i></div>
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmText"></p>
+    <p>Foto kiriman, link, tag, dan caption ikut dihapus. Hasil generate di Riwayat tetap ada.</p>
+    <div class="catalog-actions"><button id="keepProducts" autofocus>Batal</button><button id="removeProducts">Hapus</button></div>
+  </dialog>
+  <dialog id="photoPreview"><button id="closePhoto" aria-label="Tutup foto"><i data-i="x"></i></button><img id="largePhoto" alt="Foto produk"></dialog>
+  <dialog id="inputGallery" aria-labelledby="inputGalleryTitle">
+    <h2 id="inputGalleryTitle">Galeri <button type="button" id="closeInputGallery" class="push">Tutup</button></h2>
+    <p id="inputGalleryStatus" role="status">Memuat galeri…</p>
+    <div id="inputGalleryPhotos"></div>
+  </dialog>
+  <dialog id="redoConfirm" aria-labelledby="redoConfirmTitle" aria-describedby="redoConfirmText">
+    <div class="redo-confirm-icon"><i data-i="refresh-cw"></i></div>
+    <h2 id="redoConfirmTitle">Buat gambar lagi?</h2>
+    <p id="redoConfirmText">Proses ini akan menggunakan kuota generate gambar. Lanjutkan?</p>
+    <div class="redo-confirm-actions">
+      <button id="redoCancel" type="button" autofocus>Batal</button>
+      <button id="redoApprove" type="button"><i data-i="sparkles"></i>Ya, buat lagi</button>
+    </div>
+  </dialog>
+  <dialog id="promptConfirm" aria-labelledby="promptConfirmTitle" aria-describedby="promptConfirmText">
+    <div class="redo-confirm-icon"><i data-i="clapperboard"></i></div>
+    <h2 id="promptConfirmTitle">Buat ulang prompt?</h2>
+    <p id="promptConfirmText">Prompt baru akan dibuat menggunakan pengaturan saat ini. Prompt sebelumnya akan dicadangkan. Lanjutkan?</p>
+    <div class="redo-confirm-actions">
+      <button id="promptCancel" type="button" autofocus>Batal</button>
+      <button id="promptApprove" type="button"><i data-i="sparkles"></i>Ya, buat ulang</button>
+    </div>
+  </dialog>
+  <dialog id="imageEditor" aria-labelledby="imageEditorTitle">
+    <form id="imageEditForm">
+      <h2 id="imageEditorTitle"><i data-i="pencil"></i>Edit gambar<button type="button" id="editClose" class="push">Tutup</button></h2>
+      <div class="edit-pictures">
+        <div><label>Gambar asli</label><div class="edit-picture"><img id="editOriginal" alt="Gambar yang akan diedit"></div></div>
+        <div><label>Referensi produk baru</label><div id="editDrop" class="edit-picture" tabindex="0" aria-label="Klik lalu tempel foto referensi">
+          <img id="editReferencePreview" alt="Referensi pengganti" hidden>
+          <div class="edit-drop-actions"><span id="editDropHint">Klik lalu Ctrl+V</span><div><button type="button" id="editUpload"><i data-i="upload"></i>Unggah</button><button type="button" id="editPaste">Tempel</button></div></div>
+          <button type="button" id="editRemove" hidden aria-label="Hapus referensi">×</button>
+        </div><input id="editFile" type="file" accept="image/png,image/jpeg,image/webp" hidden></div>
+      </div>
+      <div class="edit-selects">
+        <label>Jenis perubahan<select id="editType">
+          <option value="color">Ganti warna saja</option><option value="top">Ganti pakaian atasan</option><option value="bottom">Ganti pakaian bawahan</option><option value="outfit">Ganti seluruh pakaian</option><option value="accessory">Ganti aksesori</option><option value="custom">Kustom</option>
+        </select></label>
+        <label>Jumlah hasil<select id="editCount"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
+      </div>
+      <label><span id="editNotesLabel">Prompt tambahan (opsional)</span><textarea id="editNotes" rows="3" maxlength="2000" placeholder="Contoh: Ganti rok saja mengikuti warna merah pada referensi."></textarea></label>
+      <fieldset class="edit-keep">
+        <legend>Pertahankan elemen asli</legend>
+        <label><input type="checkbox" name="face" checked>Wajah, rambut dan ekspresi</label>
+        <label><input type="checkbox" name="pose" checked>Pose dan bentuk tubuh</label>
+        <label><input type="checkbox" name="place" checked>Latar tempat</label>
+        <label><input type="checkbox" name="light" checked>Pencahayaan</label>
+        <label><input type="checkbox" name="framing" checked>Sudut kamera dan framing</label>
+      </fieldset>
+      <label class="edit-auto"><input type="checkbox" id="editAuto">Buat prompt video Flow sekaligus</label>
+      <p id="editFlowSummary" hidden></p>
+      <p id="editError" role="alert" hidden></p>
+      <div class="edit-footer"><small>Hasil tersimpan di folder baru.</small><button id="editGenerate"><i data-i="sparkles"></i>Generate edit</button></div>
+    </form>
+  </dialog>
+  <dialog id="historyDialog">
+    <h2>Riwayat <span class="push"></span><button id="historyDeleteMode"><i data-i="check-square"></i>Pilih</button><button id="closeBtn">Tutup</button></h2>
+    <div class="history-toolbar" id="historyToolbar" hidden>
+      <label><input id="historySelectAll" type="checkbox"> Pilih semua</label>
+      <span id="historySelectedCount">0 dipilih</span>
+      <button id="cancelHistorySelection">Batal</button>
+      <button id="deleteHistorySelection" disabled><i data-i="trash-2"></i><span>Hapus pilihan</span></button>
+    </div>
+    <div id="list"></div>
+    <p id="historyNotice" role="status" hidden></p>
+  </dialog>
+  <dialog id="historyDeleteConfirm" aria-labelledby="historyDeleteTitle">
+    <div class="delete-icon"><i data-i="trash-2"></i></div>
+    <h2 id="historyDeleteTitle">Hapus riwayat ini?</h2>
+    <p id="historyDeleteInfo"></p>
+    <p>Folder pekerjaan yang dipilih beserta gambar, foto referensi, dan file prompt akan dihapus dari komputer. Hasil yang terkait juga hilang dari Daftar produk. Data produk dan Prompt tersimpan tetap tersedia.</p>
+    <p id="historyDeleteError" role="alert" hidden></p>
+    <div class="catalog-actions"><button id="cancelHistoryDelete" autofocus>Batal</button><button id="approveHistoryDelete">Hapus permanen</button></div>
+  </dialog>
+  <dialog id="promptDialog" aria-labelledby="editorHeading">
+    <form id="promptEditor">
+      <h2 id="editorHeading"></h2>
+      <label>Judul<input id="promptName" type="text" required maxlength="120" placeholder="Contoh: Pose ceria di studio" autofocus></label>
+      <label>Isi prompt<textarea id="promptBody" required maxlength="30000" placeholder="Tulis atau tempel prompt di sini"></textarea></label>
+      <p role="alert" id="editorError"></p>
+      <div class="prompt-controls"><button type="button" id="cancelEdit">Batal</button><button id="commitPrompt">Simpan</button></div>
+    </form>
+  </dialog>
+  <div id="aiSettings" hidden>
+    <div class="ai-actions">
+      <h1>Pengaturan AI</h1>
+      <button id="aiReset">Setelan awal</button>
+      <button id="aiSave" disabled><i data-i="save"></i>Simpan</button>
+    </div>
+    <p id="aiMessage" role="status"></p>
+    <div class="ai-grid">
+      <div class="ai-card">
+        <h2><i data-i="cpu"></i>Model per fitur</h2>
+        <div id="aiModels"></div>
+        <p>Model gambar mengatur instruksi ke alat pembuat gambar. Tes kecepatan memakai satu caption pendek dan menggunakan kuota.</p>
+        <div class="ai-actions">
+          <button id="aiCheck">Tes koneksi</button>
+          <button id="aiBenchmark" disabled><i data-i="timer"></i>Tes model caption</button>
+        </div>
+      </div>
+      <div class="ai-card">
+        <h2><i data-i="sliders-horizontal"></i>Performa</h2>
+        <div id="aiOptions"></div>
+      </div>
+    </div>
+    <div class="ai-card caption-settings">
+      <div class="ai-actions"><h2><i data-i="pen-line"></i>Prompt caption</h2><button id="captionPromptReset" type="button">Kembalikan default</button></div>
+      <p>Atur gaya penulisan, hook, panjang caption, dan CTA. AI juga memeriksa kemiripan dengan caption produk sebelumnya.</p>
+      <textarea id="captionPromptSetting" aria-label="Instruksi pembuatan caption" rows="6" maxlength="5000"></textarea>
+      <p>Link afiliasi, hashtag, dan tag tetap mengikuti format caption yang dipilih.</p>
+    </div>
+    <div class="ai-card">
+      <div class="ai-actions"><h2><i data-i="activity"></i>Waktu proses AI</h2><button id="aiRefresh">Perbarui</button></div>
+      <p>50 permintaan terakhir dalam detik. Total dihitung dari persiapan input AI sampai respons selesai.</p>
+      <div class="ai-scroll">
+        <table><thead><tr><th>Mulai</th><th>Fitur</th><th>Model</th><th>Penalaran</th><th>Persiapan</th><th>Sesi</th><th>Respons pertama</th><th>Total</th></tr></thead><tbody id="aiTimes"></tbody></table>
+      </div>
+    </div>
+  </div>
+  <div hidden id="savedNotice" role="status"></div>
+  <script src="completion-sound.js"></script>
+  <script src="shopee.js"></script>
+  <script src="preferences.js"></script>
+  <script src="edit-image.js"></script>
+  <script src="gallery.js"></script>
+  <script src="app.js"></script>
+  <script src="quota.js"></script>
+  <script type="module" src="prompts/library.js"></script>
+  <script type="module" src="products/catalog.js"></script>
+  <script type="module" src="ai.js"></script>
+  <script type="module" src="pose.js"></script>
+  <script type="module" src="navigation.js"></script>
+</html>
