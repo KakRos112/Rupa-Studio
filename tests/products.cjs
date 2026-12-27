@@ -65,6 +65,42 @@ module.exports = async function testProducts(page, scratch) {
     await page.locator("#productRows tr").nth(index).locator("input").uncheck();
   await page.click("#dismissCaptionBatch");
   console.log("PASS bulk caption, skip existing, two saved");
+  const tint = () => first.evaluate((row) => getComputedStyle(row).backgroundColor);
+  const plain = await tint();
+  await first.locator('[aria-label="Beri label"]').click();
+  assert.equal(await page.locator("#labelColors [type=radio]").count(), 9);
+  await page.fill("#labelText", "Skip");
+  await page.locator('#labelColors [aria-label="Kuning"]').check();
+  await page.screenshot({ path: path.join(scratch, "label.png") });
+  await page.click("#saveLabel");
+  assert.equal(await first.locator(".product-label").innerText(), "Skip");
+  const yellow = await tint();
+  assert.notEqual(yellow, plain);
+  const second = page.locator("#productRows tr").nth(1);
+  await second.locator('[aria-label="Beri label"]').click();
+  await page.locator("#usedLabels button", { hasText: "Skip" }).click();
+  await page.fill("#labelText", "Khusus");
+  await page.fill("#customColor", "#123456");
+  await page.click("#saveLabel");
+  await second.locator(".product-label", { hasText: "Khusus" }).waitFor();
+  await page.screenshot({ path: path.join(scratch, "berlabel.png") });
+  await page.fill("#productSearch", "skip");
+  assert.equal(await page.locator("#productRows tr").count(), 1);
+  await page.fill("#productSearch", "");
+  await page.reload();
+  await second.locator(".product-label", { hasText: "Khusus" }).waitFor();
+  assert.equal(await tint(), yellow);
+  await second.locator('[aria-label="Beri label"]').click();
+  assert.equal(await page.inputValue("#customColor"), "#123456");
+  await page.click("#removeLabel");
+  await page.waitForFunction(() => document.querySelectorAll("#productRows .product-label").length === 1);
+  const bad = await fetch(base + "products/" + crypto.randomUUID() + "/label", {
+    method: "POST",
+    headers: { "X-Rupa": "1", "Content-Type": "application/json" },
+    body: JSON.stringify({ label: "x", color: "red" }),
+  });
+  assert.equal(bad.status, 400);
+  console.log("PASS label with preset and custom color, reuse, search, removal");
   assert.match(
     await first.locator(".caption-content").innerText(),
     /Produk 21/,

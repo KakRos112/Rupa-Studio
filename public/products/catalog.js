@@ -1,11 +1,16 @@
 import { products } from "./api.js";
+import { setupVideos, videoCell } from "./videos.js";
+import { setupLabels, showLabel, openLabel } from "./labels.js";
+import { setupPosting, postCell, openSender, matchesPosting } from "./posting.js";
 
 const get = (id) => document.getElementById(id);
 const selected = new Set(),
   generating = new Set();
 const list = get("productRows"),
   selectAll = get("selectProducts"),
-  search = get("productSearch");
+  search = get("productSearch"),
+  videoFilter = get("videoFilter"),
+  postFilter = get("postFilter");
 let rows = [],
   visible = [],
   pendingDelete = [],
@@ -61,6 +66,9 @@ function selection() {
   selectAll.disabled = !visible.length;
   selectAll.checked = n > 0 && n === visible.length;
   selectAll.indeterminate = n > 0 && n < visible.length;
+  get("sendAutofill").disabled = !n;
+  get("sendAutofill").lastElementChild.textContent =
+    "Tambahkan ke FB Autofill" + (n ? " (" + n + ")" : "");
   get("deleteSelection").disabled = !n;
   get("deleteSelection").lastElementChild.textContent = n
     ? "Hapus pilihan (" + n + ")"
@@ -96,6 +104,13 @@ function photoCell(tr, urls, title, generated = false) {
     };
   });
 }
+/** The whole cell acts as the checkbox, which is small on its own. */
+function widenCheck(cell, checkbox) {
+  cell.classList.add("check-area");
+  cell.addEventListener("click", (event) => {
+    if (event.target !== checkbox) checkbox.click();
+  });
+}
 function renderRow(item, index) {
   const tr = node(list, "tr");
   const check = node(node(tr, "td"), "input");
@@ -107,8 +122,15 @@ function renderRow(item, index) {
     else selected.delete(item.id);
     selection();
   };
-  node(tr, "td", index + 1);
-  node(tr, "td", item.title).className = "product-name";
+  widenCheck(check.parentElement, check);
+  widenCheck(node(tr, "td", index + 1), check);
+  const name = node(tr, "td", item.title);
+  name.className = "product-name";
+  const code = node(name, "div");
+  code.className = "product-code";
+  node(code, "span", item.code);
+  copyButton(code, item.code, "Salin kode " + item.code);
+  showLabel(tr, name, item);
   const link = node(tr, "td");
   if (item.affiliate) {
     const box = node(link, "div");
@@ -131,6 +153,7 @@ function renderRow(item, index) {
     item.title,
   );
   photoCell(tr, item.results || [], item.title, true);
+  videoCell(tr, item);
   const caption = node(tr, "td");
   if (item.caption) {
     const text = node(caption, "div", item.caption);
@@ -155,8 +178,10 @@ function renderRow(item, index) {
     generate.className = "make-caption";
     generate.disabled = busy;
   }
+  postCell(tr, item);
   const actions = node(node(tr, "td"), "div");
   actions.className = "row-actions";
+  button(actions, "Beri label", "tag", () => openLabel(item, rows), true);
   button(actions, "Edit produk", "pencil", () => openEditor(item), true);
   button(
     actions,
@@ -168,29 +193,46 @@ function renderRow(item, index) {
 }
 function render() {
   const query = search.value.trim().toLowerCase();
-  visible = rows.filter((row) =>
-    [row.title, row.tag, row.caption, row.affiliate].some((value) =>
-      value.toLowerCase().includes(query),
-    ),
+  const ready = (row) => row.videos.some((video) => !video.missing);
+  visible = rows.filter(
+    (row) =>
+      (!videoFilter.value || ready(row) === (videoFilter.value === "ready")) &&
+      matchesPosting(row, postFilter.value) &&
+      [row.title, row.tag, row.caption, row.affiliate, row.code, row.label].some((value) =>
+        value.toLowerCase().includes(query),
+      ),
   );
+  const filtered = query || videoFilter.value || postFilter.value;
   const ids = new Set(visible.map((row) => row.id));
   for (const id of selected) if (!ids.has(id)) selected.delete(id);
-  get("catalogCount").textContent = query
+  get("catalogCount").textContent = filtered
     ? visible.length + " dari " + rows.length
     : rows.length;
   list.replaceChildren();
   visible.forEach(renderRow);
   get("noProducts").hidden = !!visible.length;
-  get("noProducts").textContent = query
+  get("noProducts").textContent = filtered
     ? "Tidak ada produk yang cocok."
     : "Belum ada produk. Kirim foto dan judul dari GetShopee.";
   selection();
 }
-async function reload() {
+async function reload(quiet = false) {
   const current = ++version;
   try {
     const result = await products.list();
+    // Pages update at once, but the server keeps old code until it is restarted.
+    if (result.some((row) => !row.videos || !row.posts || row.label === undefined)) {
+      for (const row of result) {
+        row.videos ??= [];
+        row.posts ??= [];
+        row.code ??= "";
+        row.label ??= "";
+      }
+      if (!quiet) notify("Jalankan ulang Rupa Studio agar fitur baru aktif.");
+    }
     if (current === version) {
+      // Skip an identical list so refreshing on focus keeps scroll and keyboard position.
+      if (quiet && JSON.stringify(rows) === JSON.stringify(result)) return;
       rows = result;
       render();
     }
@@ -441,16 +483,32 @@ get("keepProducts").onclick = () => get("confirmProducts").close();
 get("closeEditor").onclick = () => get("productEditor").close();
 get("closePhoto").onclick = () => get("photoPreview").close();
 get("deleteSelection").onclick = () => confirmDelete([...selected]);
+widenCheck(selectAll.parentElement, selectAll);
+widenCheck(selectAll.parentElement.nextElementSibling, selectAll);
 selectAll.onchange = () => {
   selected.clear();
   if (selectAll.checked) visible.forEach((item) => selected.add(item.id));
   selection();
 };
-search.oninput = () => {
+videoFilter.onchange = postFilter.onchange = search.oninput = () => {
   selected.clear();
   render();
 };
-document.addEventListener("product-results", reload);
+document.addEventListener("product-results", () => reload());
+setupLabels({ saved: replace, notify });
+setupVideos({ changed: reload, notify });
+setupPosting({ changed: reload, notify });
+get("sendAutofill").onclick = () =>
+  openSender(rows.filter((row) => selected.has(row.id)));
+// Posting results arrive from the extension about once a minute.
+setInterval(() => {
+  if (!get("catalog").hidden && !document.hidden && !document.querySelector("dialog[open]"))
+    reload(true);
+}, 30000);
+// Returning from the video editor: pick up files exported in the meantime.
+window.addEventListener("focus", () => {
+  if (!get("catalog").hidden) reload(true);
+});
 document.addEventListener("studio-page", (event) => {
   if (event.detail === "catalog") {
     selected.clear();

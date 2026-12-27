@@ -1,5 +1,5 @@
 const shots = {
-  reference: "match the lower frame edge of the scene reference",
+  reference: "match the lower frame edge of the pose reference",
   navel: "show the head and torso down to the navel, with the lower frame edge just below the navel",
   waist: "show the head and torso down to the waistband, ending at the top of the hips",
   thigh: "show the person from head to mid-thigh, ending halfway between hips and knees",

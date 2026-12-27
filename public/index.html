@@ -325,8 +325,11 @@
     </div>
     <div class="catalog-card">
       <div class="catalog-toolbar">
-        <label class="search-box"><i data-i="search"></i><input id="productSearch" type="search" placeholder="Cari nama produk, tag, atau caption" aria-label="Cari produk"></label>
+        <label class="search-box"><i data-i="search"></i><input id="productSearch" type="search" placeholder="Cari kode, nama produk, tag, atau caption" aria-label="Cari produk"></label>
         <div class="catalog-toolbar-actions">
+        <select id="videoFilter" aria-label="Saring menurut video"><option value="">Semua produk</option><option value="none">Belum ada video</option><option value="ready">Sudah ada video</option></select>
+        <select id="postFilter" aria-label="Saring menurut status posting"><option value="">Semua posting</option><option value="new">Siap dikirim</option><option value="queue">Belum terbit</option><option value="terbit">Terbit</option><option value="gagal">Gagal</option></select>
+        <button id="sendAutofill" disabled><i data-i="send"></i><span>Tambahkan ke FB Autofill</span></button>
         <button id="batchCaption" disabled><i data-i="sparkles"></i><span>Buat caption</span></button>
         <button id="deleteSelection" class="danger" disabled><i data-i="trash-2"></i><span>Hapus pilihan</span></button>
         </div>
@@ -341,7 +344,7 @@
         <table>
           <thead><tr>
             <th><input id="selectProducts" type="checkbox" aria-label="Pilih semua produk yang ditampilkan" title="Pilih semua hasil pencarian"></th>
-            <th>No.</th><th>Nama produk</th><th>Link afiliasi</th><th>Tag</th><th>Foto produk</th><th>Foto hasil</th><th>Caption</th><th>Aksi</th>
+            <th>No.</th><th>Nama produk</th><th>Link afiliasi</th><th>Tag</th><th>Foto produk</th><th>Foto hasil</th><th>Video</th><th>Caption</th><th>Posting</th><th>Aksi</th>
           </tr></thead>
           <tbody id="productRows"></tbody>
         </table>
@@ -372,14 +375,61 @@
       <div class="catalog-actions"><button type="button" id="closeEditor">Batal</button><button id="saveProduct">Simpan perubahan</button></div>
     </form>
   </dialog>
+  <dialog id="labelEditor" aria-labelledby="labelTitle">
+    <form id="labelForm">
+      <h2 id="labelTitle">Label produk</h2>
+      <p id="labelProduct"></p>
+      <label>Teks label<input id="labelText" type="text" maxlength="30" placeholder="Misalnya Skip" autocomplete="off"></label>
+      <div id="usedLabels" role="group" aria-label="Label yang sudah dipakai"></div>
+      <div id="labelColors" role="radiogroup" aria-label="Warna label"></div>
+      <div id="labelPreview"><span class="product-label"></span></div>
+      <div id="labelError" role="alert"></div>
+      <div class="catalog-actions"><button type="button" id="removeLabel" class="danger">Hapus label</button><button type="button" id="closeLabel">Batal</button><button id="saveLabel">Simpan</button></div>
+    </form>
+  </dialog>
   <dialog id="confirmProducts" aria-labelledby="confirmTitle">
     <div class="delete-icon"><i data-i="trash-2"></i></div>
     <h2 id="confirmTitle"></h2>
     <p id="confirmText"></p>
-    <p>Foto kiriman, link, tag, dan caption ikut dihapus. Hasil generate di Riwayat tetap ada.</p>
+    <p>Foto kiriman, link, tag, dan caption ikut dihapus. Hasil generate di Riwayat dan file video asli tetap ada.</p>
     <div class="catalog-actions"><button id="keepProducts" autofocus>Batal</button><button id="removeProducts">Hapus</button></div>
   </dialog>
   <dialog id="photoPreview"><button id="closePhoto" aria-label="Tutup foto"><i data-i="x"></i></button><img id="largePhoto" alt="Foto produk"></dialog>
+  <dialog id="videoPicker" aria-labelledby="videoPickerTitle">
+    <h2 id="videoPickerTitle">Pilih video <button type="button" id="refreshVideos" class="push"><i data-i="refresh-cw"></i>Muat ulang</button><button type="button" id="closeVideoPicker">Tutup</button></h2>
+    <p id="videoPickerProduct"></p>
+    <p id="videoPickerStatus" role="status"></p>
+    <div id="videoTabs" role="group" aria-label="Saring menurut folder FP" hidden></div>
+    <div id="videoChoices"></div>
+    <form id="videoFolderForm">
+      <label>Folder video<input id="videoFolder" type="text" maxlength="240" required></label>
+      <button>Simpan folder</button><button type="button" id="openVideoFolder">Buka folder</button>
+      <div id="videoFolderError" role="alert"></div>
+    </form>
+  </dialog>
+  <dialog id="autofillSender" aria-labelledby="senderTitle">
+    <h2 id="senderTitle">Tambahkan ke FB Autofill</h2>
+    <p id="senderStatus" role="status"></p>
+    <div id="senderGroups"></div>
+    <label id="senderResend"><input type="checkbox" id="resendPosts"> <span>Kirim ulang video yang sudah pernah dikirim</span></label>
+    <details id="senderSkipped"><summary></summary><ul></ul></details>
+    <p id="senderError" role="alert"></p>
+    <div class="catalog-actions"><button id="cancelSend">Batal</button><button id="confirmSend">Kirim</button></div>
+  </dialog>
+  <dialog id="videoSaver" aria-labelledby="videoSaverTitle">
+    <h2 id="videoSaverTitle">Simpan video untuk FP mana?</h2>
+    <p id="videoSaverProduct"></p>
+    <p>File ini belum ada di folder video. Salinannya disimpan dengan nama kode produk, file asalnya tidak diubah.</p>
+    <div id="videoGroups"></div>
+    <div class="catalog-actions"><button id="cancelVideoSave">Batal</button></div>
+  </dialog>
+  <dialog id="videoPlayer" aria-labelledby="videoPlayerTitle">
+    <h2 id="videoPlayerTitle"></h2>
+    <video id="videoScreen" controls playsinline></video>
+    <p id="videoPlayError" role="alert" hidden>Browser tidak bisa memutar format ini. File tetap bisa dipakai untuk posting.</p>
+    <p id="videoPath"></p>
+    <div class="catalog-actions"><button id="detachVideo">Lepas dari produk</button><button id="attachVideo" hidden>Pasang video ini</button><button id="closeVideo" autofocus>Tutup</button></div>
+  </dialog>
   <dialog id="inputGallery" aria-labelledby="inputGalleryTitle">
     <h2 id="inputGalleryTitle">Galeri <button type="button" id="closeInputGallery" class="push">Tutup</button></h2>
     <p id="inputGalleryStatus" role="status">Memuat galeri…</p>

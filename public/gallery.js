@@ -1,7 +1,7 @@
 function createInputGallery() {
   const get = (id) => document.getElementById(id);
   const dialog = get("inputGallery");
-  const titles = { face: "Galeri wajah model", ref: "Galeri referensi" };
+  const titles = { face: "Galeri wajah model", ref: "Galeri referensi", location: "Galeri tempat" };
   const pending = new Map();
   let openVersion = 0;
   let statusTimer;

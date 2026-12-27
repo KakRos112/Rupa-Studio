@@ -96,6 +96,13 @@
       return;
     }
     inFlight = refresh.disabled = true;
+    // Codex may be asleep, so the first check after opening the page can take a moment.
+    const connecting = !lastChecked;
+    $("quotaRing").classList.toggle("loading", connecting || force);
+    if (connecting) {
+      $("status").classList.add("connecting");
+      $("status").textContent = "Menghubungkan ke ChatGPT…";
+    }
     $("quotaNote").textContent = "Memeriksa kuota…";
     try {
       const response = await fetch("/api/quota" + (force ? "?refresh=1" : ""), {
@@ -112,6 +119,11 @@
       $("quotaRing").style.background = "";
     } finally {
       inFlight = refresh.disabled = false;
+      $("quotaRing").classList.remove("loading");
+      if (connecting) {
+        $("status").classList.remove("connecting");
+        window.refresh();
+      }
       if (queued) {
         queued = false;
         load(true);

@@ -55,7 +55,21 @@ async function prepareReferences(directory, job, options, signal) {
   for (let i = 0; i < job.products; i++)
     await append("product" + i, options.maskProducts);
   if (job.ref) await append("ref", options.maskPose);
+  // Stays last so the image numbers of the products and pose do not shift.
+  if (job.location) photos.push(path.join(directory, "location.png"));
   return { photos, counts };
+}
+
+const locationNumber = (job) => job.products + (job.ref ? 3 : 2);
+
+function sceneDirection(job) {
+  if (!job.location)
+    return "Setting: " + job.place + ". Lighting: " + job.light + ".";
+  const place = "the location in Image " + locationNumber(job);
+  return (
+    "Setting: " + place + ". Lighting: " +
+    (job.light === "Ikuti referensi" ? "match " + place : job.light) + "."
+  );
 }
 
 function imageRoles(job, options, counts) {
@@ -76,7 +90,15 @@ function imageRoles(job, options, counts) {
     roles.push(
       "Image " +
         (job.products + 2) +
-        " is the pose and scene reference only. Use its posture, environment, lighting and composition subject to the chosen settings. Ignore the person's identity.",
+        (job.location
+          ? " is the pose reference only. Use its posture and composition subject to the chosen settings. Ignore its background, environment, lighting and the person's identity."
+          : " is the pose and scene reference only. Use its posture, environment, lighting and composition subject to the chosen settings. Ignore the person's identity."),
+    );
+  if (job.location)
+    roles.push(
+      "Image " +
+        locationNumber(job) +
+        " is the location reference only. Place the model naturally inside this same place, matching its architecture, furniture, materials, colors and perspective, with correct scale and contact shadows. Adapt the camera position to the requested framing. Leave out any people, text overlays or watermarks in it.",
     );
   if (counts.some((n) => n > 0))
     roles.push(
@@ -84,4 +106,4 @@ function imageRoles(job, options, counts) {
     );
   return roles.join("\n");
 }
-module.exports = { identityOptions, prepareReferences, imageRoles };
+module.exports = { identityOptions, prepareReferences, imageRoles, sceneDirection };

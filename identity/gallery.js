@@ -5,7 +5,7 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const sharp = require("sharp");
 
-const kinds = ["face", "ref"];
+const kinds = ["face", "ref", "location"];
 const imageId = /^[a-f0-9]{64}$/;
 
 module.exports = function createGallery(root, jobs) {

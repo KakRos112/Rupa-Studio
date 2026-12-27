@@ -129,6 +129,20 @@ module.exports = function productRouter(archive, withResults) {
         );
     res.json(result);
   });
+  /** An empty color removes the label. */
+  router.post("/:id/label", (req, res) => {
+    const { label, color } = req.body || {};
+    if (
+      typeof label !== "string" ||
+      label.length > 30 ||
+      typeof color !== "string" ||
+      !/^(#[0-9a-f]{6})?$/i.test(color)
+    )
+      return res.status(400).send("Label maksimal 30 huruf dengan satu warna.");
+    const result = archive.label(req.params.id, color && label.trim(), color);
+    if (!result) return res.status(404).send("Produk tidak ditemukan.");
+    res.json(result);
+  });
   async function createCaption(product, format) {
     let caption = "",
       rejected = "";

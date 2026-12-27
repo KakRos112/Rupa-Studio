@@ -9,7 +9,7 @@ function icon(e, name) {
   e.style.setProperty("--icon", "url(/icons/" + name + ".svg)");
 }
 document.querySelectorAll("[data-i]").forEach((e) => icon(e, e.dataset.i));
-const files = { face: [], ref: [], product: [] },
+const files = { face: [], ref: [], location: [], product: [] },
   opts = {},
   zones = {};
 const inputGallery = createInputGallery();
@@ -27,6 +27,17 @@ function selectBox(btn, key, index) {
   selected?.btn.setAttribute("aria-pressed","false");
   selected = btn ? {btn,key,index} : null;
   btn?.setAttribute("aria-pressed","true");
+}
+// A location photo replaces the written background choice, which comes back
+// unchanged once the photo is removed.
+function syncPlace() {
+  const select = $("place");
+  if (!select) return;
+  const active = !!files.location[0];
+  const custom = $("placeCustom");
+  select.disabled = custom.disabled = select.hidden = active;
+  select.previousElementSibling.hidden = !active;
+  custom.hidden = active || select.value !== "Tulis sendiri";
 }
 const locked = new Set();
 const saving = new Set();
@@ -74,6 +85,7 @@ function add(key, list, index, saveToGallery = true) {
 for (const [key, title, symbol] of [
   ["face", "Wajah model", "scan-face"],
   ["ref", "Referensi", "image-plus"],
+  ["location", "Tempat", "map-pin"],
   ["product", "Foto produk", "plus"],
 ]) {
   const multi = key === "product",
@@ -120,7 +132,8 @@ for (const [key, title, symbol] of [
     gallery.type = "button";
     gallery.className = "input-gallery-button";
     icon(el("i", gallery), "images");
-    gallery.append(key === "face" ? "Galeri wajah" : "Galeri referensi");
+    gallery.append("Galeri");
+    gallery.setAttribute("aria-label", "Galeri " + title.toLowerCase());
     gallery.onclick = () => inputGallery.open(key, photo => add(key, [photo], undefined, false));
   }
   const actions = multi ? null : el("div",row);
@@ -140,6 +153,7 @@ for (const [key, title, symbol] of [
   zones[key] = () => {
     row.querySelectorAll("img").forEach((i) => URL.revokeObjectURL(i.src));
     row.replaceChildren();
+    if (key === "location") syncPlace();
     const pinned = locked.has(key);
     const blocked = pinned || saving.has(key);
     if (gallery) {
@@ -153,7 +167,6 @@ for (const [key, title, symbol] of [
       lock.setAttribute("aria-label", lock.title);
       lock.replaceChildren();
       icon(el("i",lock),pinned?"lock":"lock-open");
-      lock.append(pinned?"Terkunci":"Kunci");
       row.classList.toggle("pinned",pinned);
     }
     if (multi) note.textContent = "Opsional · " + files.product.filter(Boolean).length + "/5";
@@ -285,8 +298,13 @@ for (const [key, label, values] of [
   ],
 ]) {
   const l = el("label", $("scene"), label),
+    follow = key === "place" && el("select", l),
     s = el("select", l);
   s.id = key;
+  if (follow) {
+    follow.disabled = true;
+    el("option", follow, "Mengikuti foto tempat");
+  }
   for (const v of ["Ikuti referensi", ...values, "Tulis sendiri"])
     el("option", s, v);
   const custom = el("input", l);
@@ -295,9 +313,12 @@ for (const [key, label, values] of [
   custom.maxLength = 180;
   custom.placeholder = label;
   custom.hidden = true;
-  s.onchange = () =>
-    (custom.required = !(custom.hidden = s.value !== "Tulis sendiri"));
+  s.onchange = () => {
+    custom.required = !(custom.hidden = s.value !== "Tulis sendiri");
+    if (key === "place") syncPlace();
+  };
 }
+syncPlace();
 function toggle() {
   $("generate").lastElementChild.textContent = $("auto").checked
     ? "Buat gambar + prompt"
@@ -372,6 +393,7 @@ function render() {
       const result = count === null ? "filter mati" : count === 0 ? "wajah tidak terdeteksi" : count + " wajah disamarkan";
       labels.push(source + " · " + result);
     });
+    if (job.location) labels.push("Tempat · memakai foto");
     report.textContent = labels.join("  |  ");
   }
   $("resultLocation").hidden = $("openResult").hidden = !item?.localPath;
@@ -423,7 +445,8 @@ async function refresh(force = false) {
     const s = await api("status");
     inbox.sync(s.shopee);
     completionSound.check(s.active, jobId => api("job/" + jobId));
-    $("status").textContent = s.online ? "ChatGPT terhubung" : "Cek koneksi";
+    if (!$("status").classList.contains("connecting"))
+      $("status").textContent = s.online ? "ChatGPT terhubung" : "Cek koneksi";
     $("status").classList.toggle("ok", s.online);
     $("status").title = s.why || "Periksa ulang login Codex";
     if (!id && s.active) {
@@ -457,7 +480,7 @@ async function refresh(force = false) {
   } catch (e) {
     $("status").textContent = "Server terputus";
     $("status").classList.remove("ok");
-    error("Buka Jalankan.bat untuk menghubungkan kembali.");
+    error("Buka Rupa Studio.exe atau Jalankan.bat untuk menghubungkan kembali.");
   }
 }
 async function submit(route, body = "1") {

@@ -12,7 +12,7 @@ require("./bootstrap").initializeData(
 );
 const run = require("./bridge");
 const { readFraming, imageDirection, flowDirection } = require("./prompts/framing");
-const { identityOptions, prepareReferences, imageRoles } = require("./identity/references");
+const { identityOptions, prepareReferences, imageRoles, sceneDirection } = require("./identity/references");
 const { readEdit, editPrompt, normalizeReference, makeEditJob } = require("./prompts/edit-image");
 const sizes = {
   "9:16": [1080, 1920],
@@ -53,12 +53,20 @@ async function check() {
 check();
 const shopee = require("./integrations/shopee")(root, jobs);
 const { readProduct, productDirection } = require("./prompts/product-context");
+// The FB Autofill extension may only report, and read the videos it received.
+const autofillOrigin = "chrome-extension://" +
+  (process.env.RUPA_AUTOFILL_ID || "ncalflbjkmjdpphialcabecldimnmapp");
+const autofillCall = (req) =>
+  req.headers.origin === autofillOrigin &&
+  (req.method === "POST"
+    ? req.path === "/api/shopee/autofill/sync"
+    : req.method === "GET" && /^\/api\/shopee\/videos\/[a-f0-9]{40}\/(thumb|file)$/.test(req.path));
 app.use((req, res, next) => {
   const extensionImport = req.path === "/api/shopee/import" &&
     req.method === "POST" && /^chrome-extension:\/\/[a-p]{32}$/.test(req.headers.origin);
   if (
     req.headers.host !== host ||
-    (req.headers.origin && req.headers.origin !== "http://" + host && !extensionImport) ||
+    (req.headers.origin && req.headers.origin !== "http://" + host && !extensionImport && !autofillCall(req)) ||
     (req.method === "POST" && req.get("X-Rupa") !== "1")
   )
     return res.sendStatus(403);
@@ -93,7 +101,12 @@ app.get("/api/quota", async (req, res) => {
     res.status(503).json({error:"Kuota belum tersedia. Cek koneksi dan login Codex."});
   }
 });
-app.get("/api/status", (req, res) =>
+const tabSeen = require("./ai/sleep")(
+  () => run.reset(),
+  Number(process.env.RUPA_TAB_TIMEOUT) || undefined,
+);
+app.get("/api/status", (req, res) => {
+  tabSeen();
   res.json({
     online,
     why,
@@ -110,8 +123,8 @@ app.get("/api/status", (req, res) =>
         edit: !!j.edit,
       }))
       .sort((a, b) => b.time - a.time),
-  }),
-);
+  });
+});
 app.post("/api/check", async (req, res) => {
   await check();
   quotaCache = null;
@@ -207,11 +220,8 @@ async function work(j, mode, index, framing = j.framing, identity = j.identity, 
           "\n" + imageRoles(j, identity, counts) +
           "\nAspect ratio " +
           j.ratio +
-          ". Setting: " +
-          j.place +
-          ". Lighting: " +
-          j.light +
-          ". Variation " +
+          ". " + sceneDirection(j) +
+          " Variation " +
           (firstVariation + n) +
           ". Notes: " +
           j.notes + "\n" + imageDirection(framing) + productDirection(j, "image");
@@ -243,6 +253,7 @@ async function work(j, mode, index, framing = j.framing, identity = j.identity, 
           outfitCut ? outfit.brief(flow) :
           (flow.pose ? pose.flowGuide(flow.pose) + "\nAspect ratio: " + j.ratio : guide("flow")) +
             (j.edit ? "\nThe supplied edited result is the visual source of truth for clothing, color and details. Ignore conflicting variant descriptions in the product title." : "") +
+            (j.ref && j.location && !flow.pose ? "\nThe second image is a motion and pose reference only. Take the location, background and lighting from the first image." : "") +
             "\nDuration: " +
             flow.duration +
             " seconds. Notes: " +
@@ -282,11 +293,12 @@ async function work(j, mode, index, framing = j.framing, identity = j.identity, 
   }
 }
 const upload = multer({
-  limits: { fileSize: 16 * 1024 * 1024, files: 7, fields: 24, fieldSize: 8192 },
+  limits: { fileSize: 16 * 1024 * 1024, files: 8, fields: 24, fieldSize: 8192 },
 }).fields([
   { name: "face", maxCount: 1 },
   { name: "product", maxCount: 5 },
   { name: "ref", maxCount: 1 },
+  { name: "location", maxCount: 1 },
 ]);
 app.post("/api/new", upload, async (req, res) => {
   const b = req.body,
@@ -311,6 +323,7 @@ app.post("/api/new", upload, async (req, res) => {
     pose: style ? { id: style.id, title: style.title, body: style.body, mode: b.poseMode } : null,
     shopeeId: typeof b.shopeeId === "string" && shopee.has(b.shopeeId) ? b.shopeeId : null,
     ref: !!f.ref,
+    location: !!f.location,
     count: +b.count,
     ratio: b.ratio,
     identity: identityOptions(b),

@@ -644,6 +644,15 @@ dialog::backdrop {
 .upload {margin-left:auto}
 #inputs small {margin-right:auto;font-size:11px}
 #inputs section {align-content:flex-start;row-gap:0}
+#inputs {grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;container-type:inline-size}
+#inputs small {display:none}
+#inputs .lock {margin-left:auto;padding:5px}
+@container (max-width:430px) {
+  .photo-actions {flex-direction:column;transform:translate(-50%,-50%)}
+  .photo-actions .paste {padding:4px 9px}
+  .photo-box .drop span:not(.remove) {display:none}
+}
+#scene select:disabled {opacity:.55}
 .photo-box {position:relative;margin-top:8px}
 .photo-box .drop {margin-top:0}
 .photo-box .drop span:not(.remove) {transform:translateY(22px)}
@@ -663,6 +672,13 @@ dialog::backdrop {
 #quotaBtn {padding:4px;border:0;border-radius:50%}
 #quotaRing {width:29px;height:29px;border-radius:50%;background:#e6e5ee;display:grid;place-items:center;position:relative}
 #quotaRing:before {content:"";position:absolute;inset:3px;background:white;border-radius:50%}
+#quotaRing.loading {background:#e6e5ee !important}
+#quotaRing.loading:after {content:"";position:absolute;inset:0;border:3px solid transparent;border-top-color:var(--v);border-right-color:var(--v);border-radius:50%;animation:spin .9s linear infinite}
+#status.connecting:before {background:var(--v);box-shadow:0 0 0 4px var(--soft);animation:connecting 1s ease-in-out infinite alternate}
+@keyframes connecting {to {opacity:.3;transform:scale(.7)}}
+@media (prefers-reduced-motion:reduce) {
+  #quotaRing.loading:after,#status.connecting:before {animation-duration:3s}
+}
 #quotaRing i {width:14px;height:14px;color:#5c596f;position:relative}
 #quotaTip,#quotaPanel {position:absolute;right:0;top:calc(100% + 10px);border-radius:15px;box-shadow:0 10px 36px #231f4024}
 #quotaTip {display:none;white-space:pre;pointer-events:none;background:#272637;color:white;line-height:1.7;padding:9px 15px;font-size:12px}

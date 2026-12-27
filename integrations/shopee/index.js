@@ -32,7 +32,16 @@ module.exports = function createInbox(root, jobs) {
   const photo = db.prepare("SELECT bytes FROM photos WHERE id=? AND idx=?");
   const router = express.Router();
   const withResults = require("./results")(root, jobs, archive, (id,i)=>photo.get(id,i));
-  router.use("/products", productRouter(archive, withResults));
+  const videos = require("./videos")(root, db, archive);
+  const autofill = require("./autofill")(db, archive, videos);
+  router.use("/videos", videos.router);
+  router.use("/autofill", autofill.router);
+  router.use(
+    "/products",
+    productRouter(archive, async () =>
+      autofill.attachTo(await videos.attachTo(await withResults())),
+    ),
+  );
   const upload = multer({
     limits: {
       fileSize: 16 * 1024 * 1024,

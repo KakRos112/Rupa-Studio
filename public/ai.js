@@ -11,7 +11,7 @@ const options = {
   ],
   keepAlive: [
     "Pakai ulang proses Codex",
-    "Sesi tetap terpisah. Proses idle ditutup setelah 5 menit.",
+    "Sesi tetap terpisah. Proses idle ditutup setelah 5 menit, atau sekitar 1,5 menit setelah semua tab Studio ditutup.",
   ],
   resize: [
     "Ringankan foto untuk Flow",
